@@ -54,7 +54,7 @@ app.append(
     'header',
     {},
     el('h1', {}, 'ABC 투자전략 계산기'),
-    el('p', {}, '미국주식 투자를 고려해서 제작, 적립식 매수, 매도 금지'),
+    el('p', {}, '미국주식 투자를 고려해서 제작, 적립식 매수, 은퇴 전 매도 금지'),
   ),
   inputForm.element,
   records.element,
