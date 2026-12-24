@@ -18,6 +18,17 @@ export function createYearTable(): { element: HTMLElement; setRows: (rows: YearR
   scroller.setAttribute('aria-label', '연도별 투자 내역 표');
   const refreshers: (() => void)[] = [];
 
+  // 가로 스크롤 영역 안에서는 CSS sticky가 페이지 스크롤을 따라가지 못하므로 머리글을 직접 옮긴다.
+  const keepHeaderVisible = () => {
+    const header = table.tHead;
+    if (!header) return;
+    const { top, height } = table.getBoundingClientRect();
+    const shift = Math.min(Math.max(0, -top), Math.max(0, height - header.offsetHeight));
+    scroller.style.setProperty('--head-shift', `${shift}px`);
+  };
+  window.addEventListener('scroll', keepHeaderVisible, { passive: true });
+  window.addEventListener('resize', keepHeaderVisible);
+
   const select = (ids: Iterable<string>) => {
     selected = new Set(ids);
     saveColumnIds(selected);
@@ -48,7 +59,7 @@ export function createYearTable(): { element: HTMLElement; setRows: (rows: YearR
 
   const picker = el(
     'details',
-    { className: 'column-picker', open: true },
+    { className: 'column-picker' },
     el('summary', {}, '표시할 열 선택', count),
     el(
       'div',
@@ -98,6 +109,7 @@ export function createYearTable(): { element: HTMLElement; setRows: (rows: YearR
         ),
       ),
     );
+    keepHeaderVisible();
   }
 
   return {
