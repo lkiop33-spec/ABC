@@ -54,7 +54,7 @@ app.append(
     'header',
     {},
     el('h1', {}, 'ABC 투자전략 계산기'),
-    el('p', {}, '금액은 만원 단위입니다. 1억원은 10,000으로 입력합니다.'),
+    el('p', {}, '미국주식 투자를 고려해서 제작, 적립식 매수, 매도 금지'),
   ),
   inputForm.element,
   records.element,
