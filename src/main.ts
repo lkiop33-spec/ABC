@@ -5,6 +5,7 @@ import { MAX_YEARS, calculate } from './calculator';
 import { el } from './dom';
 import { createInputForm } from './input-form';
 import { totalYears, type CalculatorInputs } from './inputs';
+import { createRecordPanel } from './record-panel';
 import { createSummary, createTimeline } from './results';
 import { createYearTable } from './year-table';
 
@@ -15,11 +16,12 @@ const notice = el('p', { className: 'notice', hidden: true });
 notice.setAttribute('role', 'alert');
 const overview = el('div');
 const yearTable = createYearTable();
+const records = createRecordPanel((inputs) => inputForm.setInputs(inputs));
 const results = el(
   'div',
   {},
-  el('section', {}, el('h2', {}, '계산 결과'), overview),
-  el('section', {}, el('h2', {}, '연도별 투자 내역'), yearTable.element),
+  el('section', {}, el('h2', {}, '계산 결과', el('small', {}, '만원 단위')), overview),
+  el('section', {}, el('h2', {}, '연도별 투자 내역', el('small', {}, '천원 단위')), yearTable.element),
 );
 
 function showNotice(message: string) {
@@ -29,6 +31,7 @@ function showNotice(message: string) {
 }
 
 function update(inputs: CalculatorInputs | null) {
+  records.setCurrent(null);
   if (!inputs) return showNotice('빨간색으로 표시된 입력칸을 고치면 결과가 나옵니다.');
 
   const result = calculate(inputs);
@@ -37,20 +40,24 @@ function update(inputs: CalculatorInputs | null) {
       `적립, 거치, 인출 기간의 합을 ${MAX_YEARS}년 이하로 줄이세요. 지금은 ${totalYears(inputs)}년입니다.`,
     );
   }
+  records.setCurrent(inputs);
   notice.hidden = true;
   results.hidden = false;
   overview.replaceChildren(createTimeline(result.rows), createSummary(result.summary));
   yearTable.setRows(result.rows);
 }
 
+const inputForm = createInputForm(update);
+
 app.append(
   el(
     'header',
     {},
     el('h1', {}, 'ABC 투자전략 계산기'),
-    el('p', {}, '금액은 천원 단위입니다. 1억원은 100,000으로 입력합니다.'),
+    el('p', {}, '금액은 만원 단위입니다. 1억원은 10,000으로 입력합니다.'),
   ),
-  createInputForm(update),
+  inputForm.element,
+  records.element,
   notice,
   results,
 );

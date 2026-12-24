@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { FIELD_GROUPS, parseInput, toInputText } from './fields';
-import { toKoreanWon } from './format';
+import { largeAmountHint, toKoreanWon } from './format';
 import { DEFAULT_INPUTS } from './inputs';
 
 const fields = FIELD_GROUPS.flatMap((group) => group.fields);
@@ -29,4 +29,16 @@ test('천원 단위 금액을 억·만원으로 읽는다', () => {
   expect([0, 5, 500, 2505, 100000, 2108801].map(toKoreanWon)).toEqual([
     '0원', '5,000원', '50만원', '250만 5,000원', '1억원', '21억 880만원',
   ]);
+});
+
+test('금액은 만원으로 입력받아 천원으로 계산한다', () => {
+  const lumpSum = field('initialLumpSum');
+  expect(lumpSum.unit).toBe('만원');
+  expect(toInputText(lumpSum, 30000)).toBe('3,000');
+  expect(parseInput(lumpSum, '10,000').value).toBe(100000);
+  expect(parseInput(lumpSum, '250.7').value).toBe(2507);
+});
+
+test('1억원 이상일 때만 읽기 쉬운 금액을 덧붙인다', () => {
+  expect([99999, 100000].map(largeAmountHint)).toEqual(['', '1억원']);
 });

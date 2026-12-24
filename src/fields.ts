@@ -1,3 +1,4 @@
+import { THOUSAND_WON_PER_MAN } from './format';
 import type { CalculatorInputs } from './inputs';
 
 type Kind = 'amount' | 'percent' | 'whole';
@@ -15,11 +16,12 @@ export interface Field {
 export interface FieldGroup {
   id: string;
   title: string;
+  description: string;
   fields: Field[];
 }
 
 const amount = (key: Field['key'], label: string): Field => ({
-  key, label, kind: 'amount', unit: '천원', min: 0, max: 10_000_000_000,
+  key, label, kind: 'amount', unit: '만원', min: 0, max: 1_000_000_000,
 });
 const percent = (key: Field['key'], label: string, min: number, max: number): Field => ({
   key, label, kind: 'percent', unit: '%', min, max,
@@ -31,7 +33,8 @@ const whole = (key: Field['key'], label: string, unit: string, min: number, max:
 export const FIELD_GROUPS: FieldGroup[] = [
   {
     id: 'accumulation',
-    title: '적립',
+    title: 'A 적립',
+    description: '목돈과 매달 적립금으로 자산을 모으는 기간',
     fields: [
       whole('accumulationYears', '적립 기간', '년', 1, 60),
       percent('accumulationReturn', '적립기 연수익률', -99, 200),
@@ -42,7 +45,8 @@ export const FIELD_GROUPS: FieldGroup[] = [
   },
   {
     id: 'holding',
-    title: '거치',
+    title: 'B 거치',
+    description: '추가 납입과 인출 없이 자산을 굴리는 기간',
     fields: [
       whole('holdingYears', '거치 기간', '년', 0, 60),
       percent('holdingReturn', '거치기 연수익률', -99, 200),
@@ -50,7 +54,8 @@ export const FIELD_GROUPS: FieldGroup[] = [
   },
   {
     id: 'withdrawal',
-    title: '인출',
+    title: 'C 인출',
+    description: '은퇴 후 자산을 팔아 생활비로 쓰는 기간',
     fields: [
       whole('withdrawalYears', '인출 기간', '년', 0, 60),
       percent('withdrawalReturn', '인출기 연수익률', -99, 200),
@@ -61,6 +66,7 @@ export const FIELD_GROUPS: FieldGroup[] = [
   {
     id: 'common',
     title: '시작 시점과 세금',
+    description: '계산을 시작하는 때와 매도할 때의 양도세 기준',
     fields: [
       whole('startYear', '시작 연도', '년', 1900, 9900),
       whole('startAge', '시작 나이', '세', 0, 120),
@@ -75,7 +81,7 @@ const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 10 });
 /** 계산용 값을 입력칸에 표시할 글자로 바꾼다. */
 export function toInputText(field: Field, value: number): string {
   if (field.kind === 'percent') return String(Number((value * 100).toPrecision(12)));
-  return field.kind === 'amount' ? number.format(value) : String(value);
+  return field.kind === 'amount' ? number.format(value / THOUSAND_WON_PER_MAN) : String(value);
 }
 
 export type Parsed = { value: number; error: null } | { value: null; error: string };
@@ -96,5 +102,10 @@ export function parseInput(field: Field, text: string): Parsed {
     );
     return { value: null, error: `${range[0]}~${range[1]}${field.unit} 사이로 입력하세요.` };
   }
-  return { value: field.kind === 'percent' ? value / 100 : value, error: null };
+  if (field.kind === 'percent') return { value: value / 100, error: null };
+  if (field.kind === 'amount') {
+    // toPrecision: 소수 입력에서 생기는 부동소수점 오차를 없앤다.
+    return { value: Number((value * THOUSAND_WON_PER_MAN).toPrecision(15)), error: null };
+  }
+  return { value, error: null };
 }

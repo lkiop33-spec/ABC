@@ -1,12 +1,14 @@
 import type { Phase, Summary, YearRow } from './calculator';
 import { el } from './dom';
-import { formatAmount, toKoreanWon } from './format';
+import { THOUSAND_WON_PER_MAN, formatAmount, largeAmountHint, toKoreanWon } from './format';
 
 export const PHASE_CLASS: Record<Phase, string> = {
   적립: 'phase-accumulation',
   거치: 'phase-holding',
   인출: 'phase-withdrawal',
 };
+
+const PHASE_LETTER: Record<Phase, string> = { 적립: 'A', 거치: 'B', 인출: 'C' };
 
 /** 기간 길이에 비례하는 단계별 띠 */
 export function createTimeline(rows: YearRow[]): HTMLElement {
@@ -19,7 +21,7 @@ export function createTimeline(rows: YearRow[]): HTMLElement {
     const segment = el(
       'li',
       { className: `segment ${PHASE_CLASS[phase]}` },
-      el('strong', {}, `${phase} ${years.length}년`),
+      el('strong', {}, `${PHASE_LETTER[phase]} ${phase} ${years.length}년`),
       el('span', {}, `${first.year}~${last.year}년`),
       el('span', {}, `${first.age}~${last.age}세`),
       el('span', { className: 'segment-balance' }, `기간 말 ${toKoreanWon(last.endBalance)}`),
@@ -37,7 +39,12 @@ export function createSummary(summary: Summary): HTMLElement {
       'div',
       { className: isAlert ? 'is-alert' : '' },
       el('dt', {}, label),
-      el('dd', {}, formatAmount(value), el('small', {}, toKoreanWon(value))),
+      el(
+        'dd',
+        {},
+        formatAmount(value / THOUSAND_WON_PER_MAN),
+        el('small', {}, largeAmountHint(value)),
+      ),
     );
 
   return el(

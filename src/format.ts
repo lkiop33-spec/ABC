@@ -1,12 +1,20 @@
 const integer = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
 
-/** 천원 단위 금액을 정수로 표시한다. */
+/** 금액을 받은 단위 그대로 정수로 표시한다. */
 export function formatAmount(value: number): string {
   return integer.format(Math.round(value) + 0); // + 0: "-0" 방지
 }
 
 export function formatPercent(value: number, digits = 2): string {
   return `${(value * 100).toFixed(digits)}%`;
+}
+
+/** 계산값은 천원 단위이고, 입력칸과 계산 결과는 만원 단위로 보여준다. */
+export const THOUSAND_WON_PER_MAN = 10;
+
+/** 천원 단위 금액이 1억원 이상일 때만 "21억 880만원"처럼 읽어준다. */
+export function largeAmountHint(thousandWon: number): string {
+  return thousandWon >= 100_000 ? toKoreanWon(thousandWon) : '';
 }
 
 /**
