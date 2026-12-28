@@ -65,11 +65,12 @@ export const FIELD_GROUPS: FieldGroup[] = [
   },
   {
     id: 'common',
-    title: '시작 시점과 세금',
-    description: '계산을 시작하는 때와 매도할 때의 양도세 기준',
+    title: '시작 시점, 물가, 세금',
+    description: '계산을 시작하는 때와 실질가치·양도세 기준',
     fields: [
       whole('startYear', '시작 연도', '년', 1900, 9900),
       whole('startAge', '시작 나이', '세', 0, 120),
+      percent('inflationRate', '인플레이션(연 물가상승률)', 0, 100),
       percent('capitalGainsTaxRate', '양도세율(지방세 포함)', 0, 99),
       amount('annualDeduction', '연 기본공제'),
     ],

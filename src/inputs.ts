@@ -15,9 +15,10 @@ export interface CalculatorInputs {
   withdrawalReturn: number; // F11 인출기 연수익률
   annualDeduction: number; // F13 연 기본공제
   startAge: number; // L6 시작나이
+  inflationRate: number; // 연 물가상승률 (엑셀에 없음. 실질가치 환산에만 쓴다)
 }
 
-/** 엑셀에 저장되어 있던 입력값 */
+/** 엑셀에 저장되어 있던 입력값 (inflationRate는 엑셀에 없어 따로 정한 값) */
 export const DEFAULT_INPUTS: CalculatorInputs = {
   initialLumpSum: 30000,
   splitBuyMonths: 10,
@@ -34,6 +35,7 @@ export const DEFAULT_INPUTS: CalculatorInputs = {
   withdrawalReturn: 0.1,
   annualDeduction: 2500,
   startAge: 35,
+  inflationRate: 0.025,
 };
 
 /** 전체 기간(년). 엑셀 F12 */

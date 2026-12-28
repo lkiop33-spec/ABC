@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { calculate, checkInputs, type YearRow } from './calculator';
+import { calculate, checkInputs, toRealValue, type YearRow } from './calculator';
 import { DEFAULT_INPUTS, type CalculatorInputs } from './inputs';
 
 /** 엑셀 원본에 각 조건을 넣고 Excel로 계산한 결과. rows는 B~AJ열 순서다. */
@@ -61,6 +61,15 @@ test('나이는 시작나이부터 1년에 한 살씩 늘어난다', () => {
   const { rows } = calculate({ ...DEFAULT_INPUTS, startAge: 35 });
   expect(rows[0]?.age).toBe(35);
   expect(rows.at(-1)?.age).toBe(84);
+});
+
+test('실질가치는 경과한 햇수만큼 물가상승분을 뺀 금액이다', () => {
+  expect(toRealValue(1000, 0.025, 20)).toBeCloseTo(610.271, 3);
+  expect(toRealValue(1000, 0, 20)).toBe(1000);
+});
+
+test('인플레이션을 바꿔도 명목 계산 결과는 같다', () => {
+  expect(calculate({ ...DEFAULT_INPUTS, inflationRate: 0.1 })).toEqual(calculate(DEFAULT_INPUTS));
 });
 
 test.each<[string, Partial<CalculatorInputs>, string]>([

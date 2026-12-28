@@ -23,3 +23,9 @@ test('손상된 데이터는 건너뛰고 정상 기록만 읽는다', () => {
   expect(parseRecords('{잘못된 글자')).toEqual([]);
   expect(parseRecords(null)).toEqual([]);
 });
+
+test('인플레이션 항목이 없는 예전 기록은 기본값을 채워 읽는다', () => {
+  const [record] = addRecord([], '예전', DEFAULT_INPUTS, 1);
+  const { inflationRate: _inflationRate, ...oldInputs } = DEFAULT_INPUTS;
+  expect(parseRecords(JSON.stringify([{ ...record, inputs: oldInputs }]))).toEqual([record]);
+});

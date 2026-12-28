@@ -1,4 +1,4 @@
-import type { Phase, Summary, YearRow } from './calculator';
+import { toRealValue, type Phase, type Summary, type YearRow } from './calculator';
 import { el } from './dom';
 import { THOUSAND_WON_PER_MAN, formatAmount, largeAmountHint, toKoreanWon } from './format';
 
@@ -10,14 +10,15 @@ export const PHASE_CLASS: Record<Phase, string> = {
 
 const PHASE_LETTER: Record<Phase, string> = { 적립: 'A', 거치: 'B', 인출: 'C' };
 
-/** 기간 길이에 비례하는 단계별 띠 */
-export function createTimeline(rows: YearRow[]): HTMLElement {
+/** 기간 길이에 비례하는 단계별 띠. 기간 말 잔액은 명목가치와 실질가치를 함께 보여준다. */
+export function createTimeline(rows: YearRow[], inflationRate: number): HTMLElement {
   const segments = (Object.keys(PHASE_CLASS) as Phase[]).flatMap((phase) => {
     const years = rows.filter((row) => row.phase === phase);
     const first = years[0];
     const last = years.at(-1);
     if (!first || !last) return [];
 
+    const realBalance = toRealValue(last.endBalance, inflationRate, last.yearIndex);
     const segment = el(
       'li',
       { className: `segment ${PHASE_CLASS[phase]}` },
@@ -25,6 +26,7 @@ export function createTimeline(rows: YearRow[]): HTMLElement {
       el('span', {}, `${first.year}~${last.year}년`),
       el('span', {}, `${first.age}~${last.age}세`),
       el('span', { className: 'segment-balance' }, `기간 말 ${toKoreanWon(last.endBalance)}`),
+      el('span', { className: 'segment-balance' }, `실질가치 ${toKoreanWon(realBalance)}`),
     );
     segment.style.flexGrow = String(years.length);
     return [segment];

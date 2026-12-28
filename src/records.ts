@@ -11,6 +11,8 @@ export interface SavedRecord {
 export const RECORDS_KEY = 'abc-calculator.records';
 
 const INPUT_KEYS = Object.keys(DEFAULT_INPUTS) as (keyof CalculatorInputs)[];
+/** 나중에 추가되어 예전 기록에는 없을 수 있는 항목 */
+const isOptional = (key: keyof CalculatorInputs) => key === 'inflationRate';
 
 function isRecord(value: unknown): value is SavedRecord {
   if (typeof value !== 'object' || value === null) return false;
@@ -21,15 +23,23 @@ function isRecord(value: unknown): value is SavedRecord {
     Number.isFinite(savedAt) &&
     typeof inputs === 'object' &&
     inputs !== null &&
-    INPUT_KEYS.every((key) => Number.isFinite(inputs[key]))
+    INPUT_KEYS.every(
+      (key) => Number.isFinite(inputs[key]) || (isOptional(key) && inputs[key] === undefined),
+    )
   );
+}
+
+/** 인플레이션 항목이 생기기 전에 저장한 기록에는 기본값을 채운다. */
+function fillInflationRate(record: SavedRecord): SavedRecord {
+  const { inflationRate = DEFAULT_INPUTS.inflationRate } = record.inputs;
+  return { ...record, inputs: { ...record.inputs, inflationRate } };
 }
 
 /** 저장된 글자를 기록 목록으로 바꾼다. 형식이 맞지 않는 항목은 건너뛴다. */
 export function parseRecords(text: string | null): SavedRecord[] {
   try {
     const saved: unknown = JSON.parse(text ?? '[]');
-    return Array.isArray(saved) ? saved.filter(isRecord) : [];
+    return Array.isArray(saved) ? saved.filter(isRecord).map(fillInflationRate) : [];
   } catch {
     return [];
   }

@@ -90,6 +90,11 @@ export function calculate(inputs: CalculatorInputs): CalculationResult {
   return { status, summary: summarize(inputs, rows), rows };
 }
 
+/** 여러 해 뒤의 금액(명목가치)을 계산 시작 시점의 구매력(실질가치)으로 환산한다. */
+export function toRealValue(nominal: number, inflationRate: number, years: number): number {
+  return nominal / (1 + inflationRate) ** years;
+}
+
 function calculateYear(
   inputs: CalculatorInputs,
   yearIndex: number,

@@ -43,7 +43,7 @@ function update(inputs: CalculatorInputs | null) {
   records.setCurrent(inputs);
   notice.hidden = true;
   results.hidden = false;
-  overview.replaceChildren(createTimeline(result.rows), createSummary(result.summary));
+  overview.replaceChildren(createTimeline(result.rows, inputs.inflationRate), createSummary(result.summary));
   yearTable.setRows(result.rows);
 }
 
