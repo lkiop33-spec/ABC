@@ -3,6 +3,7 @@ import '@fontsource/ibm-plex-sans-kr/600.css';
 import './style.css';
 import { MAX_YEARS, calculate } from './calculator';
 import { el } from './dom';
+import { createEtfReturns } from './etf-returns';
 import { createInputForm } from './input-form';
 import { totalYears, type CalculatorInputs } from './inputs';
 import { createRecordPanel } from './record-panel';
@@ -50,6 +51,7 @@ function update(inputs: CalculatorInputs | null) {
 }
 
 const inputForm = createInputForm(update);
+const etfReturns = createEtfReturns();
 
 app.append(
   el(
@@ -57,9 +59,11 @@ app.append(
     {},
     el('h1', {}, 'ABC 투자전략 계산기'),
     el('p', {}, '미국 지수 ETF, 적립식 매수, 은퇴 전 매도 금지'),
+    etfReturns.button,
   ),
   inputForm.element,
   records.element,
   notice,
   results,
+  etfReturns.dialog,
 );

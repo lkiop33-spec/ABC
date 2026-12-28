@@ -44,6 +44,8 @@ header {
 }
 header p { margin: 0; color: var(--muted); font-size: 0.9375rem; word-break: keep-all; }
 
+header button { margin-left: auto; }
+
 /* 입력 */
 .inputs {
   display: grid;
@@ -227,6 +229,21 @@ th:first-child { position: sticky; left: 0; text-align: left; }
 tbody th { border-left: 5px solid var(--phase); background: var(--paper); }
 tbody tr:hover > * { background: #f3f7f8; }
 tbody tr.is-short > * { color: var(--alert); }
+
+/* ETF 연복리 팝업 */
+.etf-dialog {
+  width: min(52rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ground);
+  color: inherit;
+}
+.etf-dialog::backdrop { background: rgb(22 48 58 / 55%); }
+.etf-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.etf-heading h2 { margin: 0; }
+.etf-heading button { flex-shrink: 0; }
+.etf-dialog p { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.8125rem; word-break: keep-all; }
 
 @media (max-width: 1000px) {
   .record-list li { grid-template-columns: minmax(0, 1fr) auto; }
