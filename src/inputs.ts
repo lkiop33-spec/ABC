@@ -18,12 +18,12 @@ export interface CalculatorInputs {
   inflationRate: number; // 연 물가상승률 (엑셀에 없음. 실질가치 환산에만 쓴다)
 }
 
-/** 엑셀에 저장되어 있던 입력값 (inflationRate는 엑셀에 없어 따로 정한 값) */
+/** 엑셀에 저장되어 있던 입력값 (monthlyLivingCost와 inflationRate는 따로 정한 값) */
 export const DEFAULT_INPUTS: CalculatorInputs = {
   initialLumpSum: 30000,
   splitBuyMonths: 10,
   monthlyContribution: 500,
-  monthlyLivingCost: 3000,
+  monthlyLivingCost: 5000,
   livingCostGrowthRate: 0.02,
   startYear: 2027,
   capitalGainsTaxRate: 0.22,

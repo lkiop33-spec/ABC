@@ -39,9 +39,9 @@ export const FIELD_GROUPS: FieldGroup[] = [
     fields: [
       whole('accumulationYears', '적립 기간', '년', 1, MAX_YEARS),
       percent('accumulationReturn', '적립기 연수익률', -99, 200),
+      amount('monthlyContribution', '월 추가 적립금'),
       amount('initialLumpSum', '초기 목돈'),
       whole('splitBuyMonths', '분할 매수 개월', '개월', 1, 12),
-      amount('monthlyContribution', '월 추가 적립금'),
     ],
   },
   {
@@ -55,7 +55,7 @@ export const FIELD_GROUPS: FieldGroup[] = [
   },
   {
     id: 'withdrawal',
-    title: 'C 인출',
+    title: 'C 은퇴(인출)',
     description: '은퇴 후 자산을 팔아 생활비로 쓰는 기간',
     fields: [
       whole('withdrawalYears', '인출 기간', '년', 0, MAX_YEARS),

@@ -6,7 +6,7 @@ import { el } from './dom';
 import { createInputForm } from './input-form';
 import { totalYears, type CalculatorInputs } from './inputs';
 import { createRecordPanel } from './record-panel';
-import { createSummary, createTimeline } from './results';
+import { createTimeline } from './results';
 import { createYearTable } from './year-table';
 
 const app = document.querySelector<HTMLElement>('#app');
@@ -43,7 +43,9 @@ function update(inputs: CalculatorInputs | null) {
   records.setCurrent(inputs);
   notice.hidden = true;
   results.hidden = false;
-  overview.replaceChildren(createTimeline(result.rows, inputs.inflationRate), createSummary(result.summary));
+  overview.replaceChildren(
+    createTimeline(result.rows, result.summary.totalContribution, inputs.inflationRate),
+  );
   yearTable.setRows(result.rows);
 }
 
@@ -54,7 +56,7 @@ app.append(
     'header',
     {},
     el('h1', {}, 'ABC 투자전략 계산기'),
-    el('p', {}, '미국주식 투자를 고려해서 제작, 적립식 매수, 은퇴 전 매도 금지'),
+    el('p', {}, '미국 지수 ETF, 적립식 매수, 은퇴 전 매도 금지'),
   ),
   inputForm.element,
   records.element,
