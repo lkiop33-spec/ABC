@@ -35,7 +35,7 @@ export const DEFAULT_INPUTS: CalculatorInputs = {
   withdrawalReturn: 0.1,
   annualDeduction: 2500,
   startAge: 35,
-  inflationRate: 0.025,
+  inflationRate: 0.02,
 };
 
 /** 전체 기간(년). 엑셀 F12 */
