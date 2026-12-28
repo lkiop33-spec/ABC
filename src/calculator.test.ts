@@ -14,7 +14,10 @@ interface Reference {
 
 // 다른 정답 파일로도 검증할 수 있도록 경로를 환경 변수로 바꿀 수 있다.
 const file = process.env.EXCEL_REFERENCE ?? 'src/fixtures/excel-reference.json';
-const references: Reference[] = JSON.parse(readFileSync(file, 'utf8'));
+// 기간 상한은 엑셀(60년)과 달리 100년이므로 60년 초과를 막는 엑셀 결과는 비교하지 않는다.
+const references = (JSON.parse(readFileSync(file, 'utf8')) as Reference[]).filter(
+  ({ name }) => name !== 'over-60-years',
+);
 
 const toExcelRow = (r: YearRow) => [
   r.year, r.phase, r.annualReturn, r.contribution, r.investmentGain, r.requiredLivingCost,
@@ -72,10 +75,17 @@ test('인플레이션을 바꿔도 명목 계산 결과는 같다', () => {
   expect(calculate({ ...DEFAULT_INPUTS, inflationRate: 0.1 })).toEqual(calculate(DEFAULT_INPUTS));
 });
 
+test('기간 합계 100년까지 계산한다', () => {
+  const result = calculate({ ...DEFAULT_INPUTS, withdrawalYears: 80 });
+  expect(result.status).toBe('입력 완료');
+  expect(result.rows).toHaveLength(100);
+  expect(result.rows.every((row) => Number.isFinite(row.endBalance))).toBe(true);
+});
+
 test.each<[string, Partial<CalculatorInputs>, string]>([
   ['빈 칸', { monthlyContribution: NaN }, '빈 입력칸 확인'],
   ['적립 기간 0년', { accumulationYears: 0 }, '기간 확인'],
-  ['60년 초과', { withdrawalYears: 41 }, '기간 확인'],
+  ['100년 초과', { withdrawalYears: 81 }, '기간 확인'],
   ['분할 매수 13개월', { splitBuyMonths: 13 }, '기간 확인'],
   ['소수 기간', { holdingYears: 1.5 }, '기간 확인'],
   ['음수 기간', { holdingYears: -1 }, '기간 확인'],

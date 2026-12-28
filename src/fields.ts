@@ -1,3 +1,4 @@
+import { MAX_YEARS } from './calculator';
 import { THOUSAND_WON_PER_MAN } from './format';
 import type { CalculatorInputs } from './inputs';
 
@@ -8,7 +9,7 @@ export interface Field {
   label: string;
   kind: Kind;
   unit: string;
-  /** 허용 범위. 화면에 입력하는 단위 기준이며 엑셀의 셀 입력 규칙과 같다. */
+  /** 허용 범위. 화면에 입력하는 단위 기준이며 기간 상한 외에는 엑셀의 셀 입력 규칙과 같다. */
   min: number;
   max: number;
 }
@@ -36,7 +37,7 @@ export const FIELD_GROUPS: FieldGroup[] = [
     title: 'A 적립',
     description: '목돈과 매달 적립금으로 자산을 모으는 기간',
     fields: [
-      whole('accumulationYears', '적립 기간', '년', 1, 60),
+      whole('accumulationYears', '적립 기간', '년', 1, MAX_YEARS),
       percent('accumulationReturn', '적립기 연수익률', -99, 200),
       amount('initialLumpSum', '초기 목돈'),
       whole('splitBuyMonths', '분할 매수 개월', '개월', 1, 12),
@@ -48,7 +49,7 @@ export const FIELD_GROUPS: FieldGroup[] = [
     title: 'B 거치',
     description: '추가 납입과 인출 없이 자산을 굴리는 기간',
     fields: [
-      whole('holdingYears', '거치 기간', '년', 0, 60),
+      whole('holdingYears', '거치 기간', '년', 0, MAX_YEARS),
       percent('holdingReturn', '거치기 연수익률', -99, 200),
     ],
   },
@@ -57,7 +58,7 @@ export const FIELD_GROUPS: FieldGroup[] = [
     title: 'C 인출',
     description: '은퇴 후 자산을 팔아 생활비로 쓰는 기간',
     fields: [
-      whole('withdrawalYears', '인출 기간', '년', 0, 60),
+      whole('withdrawalYears', '인출 기간', '년', 0, MAX_YEARS),
       percent('withdrawalReturn', '인출기 연수익률', -99, 200),
       amount('monthlyLivingCost', '은퇴 첫해 월 생활비'),
       percent('livingCostGrowthRate', '생활비 연증가율', -99, 100),

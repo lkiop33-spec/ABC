@@ -2,7 +2,8 @@ import { totalYears, type CalculatorInputs } from './inputs';
 
 /** 엑셀 "투자계산기" 시트의 계산식을 옮긴 모듈. 주석의 알파벳은 엑셀 열 이름이다. */
 
-export const MAX_YEARS = 60;
+/** 적립, 거치, 인출 기간 합계의 상한. 엑셀은 60년이지만 100세 이상 장수를 고려해 늘렸다. */
+export const MAX_YEARS = 100;
 
 /** 엑셀 B14의 입력 상태 */
 export type InputStatus = '입력 완료' | '빈 입력칸 확인' | '기간 확인';
